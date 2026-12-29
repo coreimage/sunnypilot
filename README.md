@@ -72,3 +72,16 @@ By becoming a sponsor, you will gain access to exclusive content, early access t
 Your continuous love and support are greatly appreciated! Enjoy 🥰
 
 <span>-</span> Jason, Founder of sunnypilot
+
+---
+
+## Custom Branch: `tesla-mads-can3`
+
+Based on `release-mici` (commit `eff1d4997c02d014034cc1da8b6014b1a1e20c1d`), with Tesla vehicle-bus routing updated for CAN 3:
+
+- **`opendbc_repo/opendbc/car/tesla/values.py`**: Sets `vehicle = 3`.
+- **`opendbc_repo/opendbc/car/tesla/interface.py`**: Updates `fingerprint[3]` handling.
+
+### Notes
+- Standard comma harnesses use buses `0` and `2` (Party CAN). Bus `3` (Vehicle CAN) requires an optional physical tap and will have no traffic without that wiring.
+- Keep `/data/openpilot.bak` on the comma device before switching `/data/openpilot`, and verify `git submodule status --recursive` after rebooting.
