@@ -99,7 +99,7 @@ FSD_14_FW = {
 
 class CANBUS:
   party = 0
-  vehicle = 1
+  vehicle = 3
   autopilot_party = 2
 
 
