@@ -11,7 +11,7 @@ from opendbc.can import CANDefine
 from opendbc.can.parser import CANParser
 from opendbc.car.common.conversions import Conversions as CV
 from opendbc.car.tesla.values import DBC, CANBUS
-from opendbc.sunnypilot.car.tesla.values import TeslaFlagsSP
+from opendbc.sunnypilot.car.tesla.values import TeslaFlagsSP, MadsWheelButton
 
 ButtonType = structs.CarState.ButtonEvent.Type
 
@@ -24,6 +24,7 @@ class CarStateExt:
     self.CP_SP = CP_SP
 
     self.active_touch_points = 0
+    self.wheel_button_pressed = False
 
   def update_ext(self, ret: structs.CarState, ret_sp: structs.CarStateSP, can_parsers: dict[StrEnum, CANParser]) -> None:
     if self.CP_SP.flags & TeslaFlagsSP.HAS_VEHICLE_BUS:
@@ -44,6 +45,12 @@ class CarStateExt:
         ret.buttonEvents = [*create_button_events(self.active_touch_points, prev_active_touch_points,
                                                   {finger_count: ButtonType.lkas})]
     cp_party = can_parsers[Bus.party]
+
+    if MadsWheelButton.ENABLED:
+      prev_wheel_pressed = self.wheel_button_pressed
+      self.wheel_button_pressed = int(cp_party.vl[MadsWheelButton.MSG][MadsWheelButton.SIGNAL]) == MadsWheelButton.PRESSED_VALUE
+      ret.buttonEvents = [*ret.buttonEvents, *create_button_events(int(self.wheel_button_pressed), int(prev_wheel_pressed),
+                                                                   {1: ButtonType.lkas})]
 
     cp_ap_party = can_parsers[Bus.ap_party]
 

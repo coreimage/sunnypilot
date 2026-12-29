@@ -15,6 +15,15 @@ class TeslaFlagsSP(IntFlag):
   MADS_SCREEN_BUTTON_5_FINGER = 16
 
 
+class MadsWheelButton:
+  # Steering wheel button on the party bus used as a MADS toggle. Disabled until the real signal is captured.
+  # Keep in sync with TESLA_MADS_WHEEL_BUTTON_* in opendbc/safety/modes/tesla.h
+  ENABLED = False
+  MSG = "UI_warning"  # must be a message in the party parser (car/tesla/carstate.py)
+  SIGNAL = "scrollWheelPressed"
+  PRESSED_VALUE = 1
+
+
 class MadsScreenButtonType:
   OFF = 0
   THREE_FINGER = 1

@@ -18,6 +18,13 @@
   {.msg = {{0x3DF, 1, 8, 2U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true, .ignore_frequency_check = true}, { 0 }, { 0 }}},    /* UI_status2 */ \
 
 
+// Steering wheel button on the party bus used as a MADS toggle. Disabled until the real signal is captured.
+// Keep in sync with MadsWheelButton in opendbc/sunnypilot/car/tesla/values.py
+#define TESLA_MADS_WHEEL_BUTTON_ENABLED 0
+#define TESLA_MADS_WHEEL_BUTTON_ADDR 0x311U  // must have an RX check on bus 0
+#define TESLA_MADS_WHEEL_BUTTON_BYTE 2U
+#define TESLA_MADS_WHEEL_BUTTON_MASK 0x20U
+
 static uint8_t tesla_get_counter(const CANPacket_t *msg) {
   // default: 0x257, 0x118, 0x145, 0x286, 0x311
   // Signal: DI_speedCounter, DI_systemStatusCounter, ESP_statusCounter, DI_locStatusCounter, UI_warningCounter
@@ -126,6 +133,13 @@ static void tesla_rx_hook(const CANPacket_t *msg) {
       safety.mads_button_press = (msg->data[3] == safety_setup.tesla_mads_screen_button_fingers) ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
     }
   }
+
+#if TESLA_MADS_WHEEL_BUTTON_ENABLED
+  if (msg_matches(msg, TESLA_MADS_WHEEL_BUTTON_ADDR, 0U)) {
+    const bool pressed = (msg->data[TESLA_MADS_WHEEL_BUTTON_BYTE] & TESLA_MADS_WHEEL_BUTTON_MASK) != 0U;
+    safety.mads_button_press = pressed ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
+  }
+#endif
 
   // Vehicle speed (DI_speed)
   if (msg_matches(msg, 0x257U, 0U)) {
