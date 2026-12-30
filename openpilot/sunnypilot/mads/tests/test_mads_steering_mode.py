@@ -267,6 +267,15 @@ class TestBrandSteeringModeRestrictions(OpenpilotTestCase):
                                        "MadsSteeringMode": MadsSteeringModeOnBrake.REMAIN_ACTIVE})
     assert read_steering_mode_param(CP, CP_SP, params) == MadsSteeringModeOnBrake.DISENGAGE
 
+  def test_tesla_comma_screen_toggle_without_vehicle_bus_uses_param(self, mocker):
+    CP = structs.CarParams()
+    CP.brand = "tesla"
+    CP_SP = structs.CarParamsSP()
+    CP_SP.flags = TeslaFlagsSP.MADS_COMMA_TOGGLE
+    params = make_params_mock(mocker, {"TeslaMadsScreenButton": MadsScreenButtonType.COMMA_SCREEN,
+                                       "MadsSteeringMode": MadsSteeringModeOnBrake.REMAIN_ACTIVE})
+    assert read_steering_mode_param(CP, CP_SP, params) == MadsSteeringModeOnBrake.REMAIN_ACTIVE
+
   @parameterized.expand(["hyundai", "toyota", "honda", "gm"], names=["brand"])
   def test_other_brands_use_param(self, mocker, brand):
     CP = structs.CarParams()

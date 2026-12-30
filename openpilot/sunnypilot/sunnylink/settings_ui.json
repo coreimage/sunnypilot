@@ -2262,7 +2262,7 @@
           "key": "TeslaMadsScreenButton",
           "widget": "multiple_button",
           "title": "MADS Screen Activation",
-          "description": "Use a multi-finger press on the infotainment screen to toggle MADS. This allows the use of full MADS functionality when enabled. Selecting a higher finger count may reduce accidental activations. Note: Setting this to Off will reset your MADS settings to default.",
+          "description": "Use a multi-finger press on the infotainment screen (requires vehicle CAN) or the comma screen to toggle MADS. This allows the use of full MADS functionality when enabled. Finger options have no effect without the vehicle CAN connection. Comma Screen adds an on-screen MADS button. Note: Setting this to Off will reset your MADS settings to default.",
           "options": [
             {
               "value": 0,
@@ -2279,13 +2279,10 @@
             {
               "value": 3,
               "label": "5-Finger"
-            }
-          ],
-          "visibility": [
+            },
             {
-              "type": "capability",
-              "field": "tesla_has_vehicle_bus",
-              "equals": true
+              "value": 4,
+              "label": "Comma Screen"
             }
           ],
           "enablement": [

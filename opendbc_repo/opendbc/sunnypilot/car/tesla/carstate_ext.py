@@ -46,7 +46,9 @@ class CarStateExt:
                                                   {finger_count: ButtonType.lkas})]
     cp_party = can_parsers[Bus.party]
 
-    if MadsWheelButton.ENABLED:
+    finger_flags = (TeslaFlagsSP.MADS_SCREEN_BUTTON_3_FINGER | TeslaFlagsSP.MADS_SCREEN_BUTTON_4_FINGER |
+                    TeslaFlagsSP.MADS_SCREEN_BUTTON_5_FINGER)
+    if MadsWheelButton.ENABLED and not self.CP_SP.flags & (TeslaFlagsSP.MADS_COMMA_TOGGLE | finger_flags):
       prev_wheel_pressed = self.wheel_button_pressed
       self.wheel_button_pressed = int(cp_party.vl[MadsWheelButton.MSG][MadsWheelButton.SIGNAL]) == MadsWheelButton.PRESSED_VALUE
       ret.buttonEvents = [*ret.buttonEvents, *create_button_events(int(self.wheel_button_pressed), int(prev_wheel_pressed),

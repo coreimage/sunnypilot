@@ -24,6 +24,7 @@ from enum import IntEnum
 
 if gui_app.sunnypilot_ui():
   from openpilot.selfdrive.ui.sunnypilot.mici.onroad.hud_renderer import HudRendererSP as HudRenderer
+  from openpilot.selfdrive.ui.sunnypilot.mici.onroad.mads_toggle_button import MadsToggleButton
   from openpilot.selfdrive.ui.sunnypilot.ui_state import OnroadTimerStatus
 
 OpState = log.SelfdriveState.OpenpilotState
@@ -178,7 +179,10 @@ class AugmentedRoadView(CameraView):
 
     # Bookmark icon with swipe gesture
     self._bookmark_icon = BookmarkIcon(bookmark_callback)
-
+    self._mads_toggle_button = None
+    if gui_app.sunnypilot_ui():
+      self._mads_toggle_button = MadsToggleButton()
+      self._mads_toggle_button.set_visible(MadsToggleButton.available)
     self._navigation = NavigationPanel()
     self._model_renderer = ModelRenderer()
     self._hud_renderer = HudRenderer()
@@ -220,7 +224,7 @@ class AugmentedRoadView(CameraView):
 
   def _handle_mouse_release(self, mouse_pos: MousePos):
     # Don't trigger click callback if bookmark was triggered
-    if not self._bookmark_icon.interacting():
+    if not self._bookmark_icon.interacting() and not (self._mads_toggle_button is not None and self._mads_toggle_button.is_pressed):
       super()._handle_mouse_release(mouse_pos)
 
   def _render(self, rect: rl.Rectangle):
@@ -329,8 +333,8 @@ class AugmentedRoadView(CameraView):
     self._long_indicator.set_has_lead(ui_state.started and self._model_renderer.has_lead)
     self._long_indicator.render(left_rect)
     self._hud_renderer.render_steering_wheel(left_rect)
-
-  def close(self):
+    if self._mads_toggle_button is not None and not show_navigation:
+      self._mads_toggle_button.render(self._mads_toggle_button.button_rect(left_rect))
     self._navigation.close()
     super().close()
 

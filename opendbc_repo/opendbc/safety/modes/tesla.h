@@ -114,6 +114,12 @@ static void tesla_latch_rising_edge(bool now, bool *prev, bool *latched, bool en
 }
 
 static void tesla_rx_hook(const CANPacket_t *msg) {
+  // The comma screen toggle has no car signal, so the host's MADS engaged heartbeat stands in for the button.
+  // Its rising edge requests lateral like a button press, and every other MADS blocker still applies.
+  if (safety_setup.tesla_mads_comma_toggle) {
+    safety.mads_button_press = safety.heartbeat_engaged_mads ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
+  }
+
   // Steering angle: (0.1 * val) - 819.2 in deg.
   if (msg_matches(msg, 0x370U, 0U)) {
     // Store it 1/10 deg to match steering request
@@ -135,7 +141,8 @@ static void tesla_rx_hook(const CANPacket_t *msg) {
   }
 
 #if TESLA_MADS_WHEEL_BUTTON_ENABLED
-  if (msg_matches(msg, TESLA_MADS_WHEEL_BUTTON_ADDR, 0U)) {
+  if (!safety_setup.tesla_mads_comma_toggle && (safety_setup.tesla_mads_screen_button_fingers == 0U) &&
+      msg_matches(msg, TESLA_MADS_WHEEL_BUTTON_ADDR, 0U)) {
     const bool pressed = (msg->data[TESLA_MADS_WHEEL_BUTTON_BYTE] & TESLA_MADS_WHEEL_BUTTON_MASK) != 0U;
     safety.mads_button_press = pressed ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
   }
@@ -362,8 +369,10 @@ static safety_config tesla_init(uint16_t param) {
   const uint16_t TESLA_PARAM_SP_MADS_SCREEN_BUTTON_3_FINGER = 2;
   const uint16_t TESLA_PARAM_SP_MADS_SCREEN_BUTTON_4_FINGER = 4;
   const uint16_t TESLA_PARAM_SP_MADS_SCREEN_BUTTON_5_FINGER = 8;
+  const uint16_t TESLA_PARAM_SP_MADS_COMMA_TOGGLE = 16;
 
   bool tesla_has_vehicle_bus = GET_FLAG(safety_setup.current_safety_param_sp, TESLA_PARAM_SP_VEHICLE_BUS);
+  safety_setup.tesla_mads_comma_toggle = GET_FLAG(safety_setup.current_safety_param_sp, TESLA_PARAM_SP_MADS_COMMA_TOGGLE);
 
   if (GET_FLAG(safety_setup.current_safety_param_sp, TESLA_PARAM_SP_MADS_SCREEN_BUTTON_3_FINGER)) {
     safety_setup.tesla_mads_screen_button_fingers = 3U;

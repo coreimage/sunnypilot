@@ -30,12 +30,21 @@ class DrivingLayoutMici(NavScroller):
                                                    "Disable to use your car's stock driver assistance.")
 
 
+    self._mads_screen_button = BigMultiParamToggle("tesla mads button", "TeslaMadsScreenButton",
+                                                   ["off", "3 finger", "4 finger", "5 finger", "comma screen"],
+                                                   description="Comma screen adds an on-screen MADS button while driving.\n" +
+                                                               "Finger options need the vehicle CAN connection.\n" +
+                                                               "Change while parked.")
+    self._mads_screen_button.set_visible(lambda: ui_state.CP is not None and ui_state.CP.brand == "tesla")
+    self._mads_screen_button.set_enabled(lambda: not ui_state.started)
+
     self._scroller.add_widgets([
       self._personality_toggle,
       self._initial_cruise_speed,
       always_on_dm_toggle,
       ldw_toggle,
       enable_openpilot,
+      self._mads_screen_button,
     ])
 
     # Toggle lists

@@ -9,6 +9,7 @@ from openpilot.cereal import log, custom
 
 from opendbc.car import structs
 from opendbc.car.hyundai.values import HyundaiFlags
+from opendbc.sunnypilot.car.tesla.values import TeslaFlagsSP
 from openpilot.common.params import Params
 from openpilot.sunnypilot.mads.helpers import MadsSteeringModeOnBrake, read_steering_mode_param, MADS_NO_ACC_MAIN_BUTTON
 from openpilot.sunnypilot.mads.state import StateMachine, GEARS_ALLOW_PAUSED_SILENT
@@ -47,6 +48,7 @@ class ModularAssistiveDrivingSystem:
         self.allow_always = True
     if self.CP.brand == "tesla":
       self.allow_always = True
+    self.comma_toggle = self.CP.brand == "tesla" and bool(self.CP_SP.flags & TeslaFlagsSP.MADS_COMMA_TOGGLE)
 
     if self.CP.brand in MADS_NO_ACC_MAIN_BUTTON:
       self.no_main_cruise = True
@@ -171,14 +173,20 @@ class ModularAssistiveDrivingSystem:
       if be.type == ButtonType.cancel:
         if not self.selfdrive.enabled and self.selfdrive.enabled_prev:
           self.events_sp.add(EventNameSP.manualLongitudinalRequired)
-      if be.type == ButtonType.lkas and be.pressed and (CS.cruiseState.available or self.allow_always):
-        if self.enabled:
-          if self.selfdrive.enabled:
-            self.events_sp.add(EventNameSP.manualSteeringRequired)
-          else:
-            self.events_sp.add(EventNameSP.lkasDisable)
+
+    lkas_pressed = any(be.type == ButtonType.lkas and be.pressed for be in CS.buttonEvents)
+    if self.comma_toggle and self.params.get_bool("MadsToggleRequest"):
+      self.params.remove("MadsToggleRequest")
+      lkas_pressed = True
+
+    if lkas_pressed and (CS.cruiseState.available or self.allow_always):
+      if self.enabled:
+        if self.selfdrive.enabled:
+          self.events_sp.add(EventNameSP.manualSteeringRequired)
         else:
-          self.events_sp.add(EventNameSP.lkasEnable)
+          self.events_sp.add(EventNameSP.lkasDisable)
+      else:
+        self.events_sp.add(EventNameSP.lkasEnable)
 
     if not CS.cruiseState.available and not self.no_main_cruise:
       self.events.remove(EventName.buttonEnable)

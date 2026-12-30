@@ -360,6 +360,40 @@ class TestTeslaStockSafety(TestTeslaSafetyBase):
     self.assertEqual(0, self.safety.safety_fwd_hook(2, aeb_msg_cam.addr))
     self.assertFalse(self._tx(no_aeb_msg))
 
+  def test_mads_comma_toggle_heartbeat_requests_lateral(self):
+    """The comma screen toggle has no CAN signal: the MADS heartbeat edge acts as the button press."""
+    self.safety.set_current_safety_param_sp(TeslaSafetyFlagsSP.MADS_COMMA_TOGGLE)
+    self.safety.set_safety_hooks(CarParams.SafetyModel.tesla, 0)
+    self.safety.init_tests()
+    self.safety.set_mads_params(True, False, False)
+
+    self.safety.set_heartbeat_engaged_mads(False)
+    self._rx(self._speed_msg(0))
+    self.assertEqual(0, self.safety.get_mads_button_press())  # NOT_PRESSED
+    self.assertFalse(self.safety.get_controls_allowed_lateral())
+
+    self.safety.set_heartbeat_engaged_mads(True)
+    self._rx(self._speed_msg(0))
+    self.assertEqual(1, self.safety.get_mads_button_press())  # PRESSED
+    self.assertTrue(self.safety.get_controls_allowed_lateral())
+
+    # dropping the host request must not leave lateral engaged
+    self.safety.set_heartbeat_engaged_mads(False)
+    for _ in range(4):
+      self.safety.mads_heartbeat_check()
+    self.assertFalse(self.safety.get_controls_allowed_lateral())
+
+  def test_mads_comma_toggle_disabled_ignores_heartbeat(self):
+    self.safety.set_current_safety_param_sp(0)
+    self.safety.set_safety_hooks(CarParams.SafetyModel.tesla, 0)
+    self.safety.init_tests()
+    self.safety.set_mads_params(True, False, False)
+
+    self.safety.set_heartbeat_engaged_mads(True)
+    self._rx(self._speed_msg(0))
+    self.assertEqual(-1, self.safety.get_mads_button_press())  # UNAVAILABLE
+    self.assertFalse(self.safety.get_controls_allowed_lateral())
+
 
 class TestTeslaFSD14StockSafety(TestTeslaStockSafety):
   SAFETY_PARAM = TeslaSafetyFlags.FSD_14

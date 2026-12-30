@@ -13,6 +13,7 @@ class TeslaFlagsSP(IntFlag):
   MADS_SCREEN_BUTTON_3_FINGER = 4
   MADS_SCREEN_BUTTON_4_FINGER = 8
   MADS_SCREEN_BUTTON_5_FINGER = 16
+  MADS_COMMA_TOGGLE = 32  # MADS is toggled from the comma screen, no car signal needed
 
 
 class MadsWheelButton:
@@ -29,6 +30,7 @@ class MadsScreenButtonType:
   THREE_FINGER = 1
   FOUR_FINGER = 2
   FIVE_FINGER = 3
+  COMMA_SCREEN = 4
 
 
 class TeslaSafetyFlagsSP:
@@ -36,3 +38,11 @@ class TeslaSafetyFlagsSP:
   MADS_SCREEN_BUTTON_3_FINGER = 2
   MADS_SCREEN_BUTTON_4_FINGER = 4
   MADS_SCREEN_BUTTON_5_FINGER = 8
+  MADS_COMMA_TOGGLE = 16
+
+
+def tesla_mads_toggle_available(has_vehicle_bus: bool, screen_button: int) -> bool:
+  """Full MADS needs a way to toggle it: the comma screen, a wheel button, or the car's screen over the vehicle bus."""
+  if MadsWheelButton.ENABLED or screen_button == MadsScreenButtonType.COMMA_SCREEN:
+    return True
+  return has_vehicle_bus and screen_button != MadsScreenButtonType.OFF
