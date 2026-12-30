@@ -98,7 +98,8 @@ class MadsSettingsLayout(Widget):
     elif brand == "tesla":
       has_vehicle_bus = ui_state.CP_SP is not None and bool(ui_state.CP_SP.flags & TeslaFlagsSP.HAS_VEHICLE_BUS)
       screen_button = int(ui_state.params.get("TeslaMadsScreenButton", return_default=True))
-      return not tesla_mads_toggle_available(has_vehicle_bus, screen_button)
+      comma_button = bool(ui_state.params.get("TeslaMadsCommaButton", return_default=True))
+      return not tesla_mads_toggle_available(has_vehicle_bus, screen_button, comma_button)
     return False
 
   def _update_steering_mode_description(self, button_index: int):

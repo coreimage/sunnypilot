@@ -30,7 +30,6 @@ class MadsScreenButtonType:
   THREE_FINGER = 1
   FOUR_FINGER = 2
   FIVE_FINGER = 3
-  COMMA_SCREEN = 4
 
 
 class TeslaSafetyFlagsSP:
@@ -41,8 +40,8 @@ class TeslaSafetyFlagsSP:
   MADS_COMMA_TOGGLE = 16
 
 
-def tesla_mads_toggle_available(has_vehicle_bus: bool, screen_button: int) -> bool:
+def tesla_mads_toggle_available(has_vehicle_bus: bool, screen_button: int, comma_button: bool = False) -> bool:
   """Full MADS needs a way to toggle it: the comma screen, a wheel button, or the car's screen over the vehicle bus."""
-  if MadsWheelButton.ENABLED or screen_button == MadsScreenButtonType.COMMA_SCREEN:
+  if MadsWheelButton.ENABLED or comma_button:
     return True
   return has_vehicle_bus and screen_button != MadsScreenButtonType.OFF

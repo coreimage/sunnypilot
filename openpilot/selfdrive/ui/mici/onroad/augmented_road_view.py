@@ -223,8 +223,10 @@ class AugmentedRoadView(CameraView):
       self._offroad_sublabel.set_text("to use sunnypilot")
 
   def _handle_mouse_release(self, mouse_pos: MousePos):
-    # Don't trigger click callback if bookmark was triggered
-    if not self._bookmark_icon.interacting() and not (self._mads_toggle_button is not None and self._mads_toggle_button.is_pressed):
+    # Don't trigger click callback if bookmark was triggered, or the release landed on the MADS button
+    on_mads_button = (self._mads_toggle_button is not None and self._mads_toggle_button.is_visible and
+                      rl.check_collision_point_rec(mouse_pos, self._mads_toggle_button.rect))
+    if not self._bookmark_icon.interacting() and not on_mads_button:
       super()._handle_mouse_release(mouse_pos)
 
   def _render(self, rect: rl.Rectangle):

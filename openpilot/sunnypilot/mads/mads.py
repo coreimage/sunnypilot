@@ -49,6 +49,7 @@ class ModularAssistiveDrivingSystem:
     if self.CP.brand == "tesla":
       self.allow_always = True
     self.comma_toggle = self.CP.brand == "tesla" and bool(self.CP_SP.flags & TeslaFlagsSP.MADS_COMMA_TOGGLE)
+    self.toggle_poll_frame = 0
 
     if self.CP.brand in MADS_NO_ACC_MAIN_BUTTON:
       self.no_main_cruise = True
@@ -175,7 +176,9 @@ class ModularAssistiveDrivingSystem:
           self.events_sp.add(EventNameSP.manualLongitudinalRequired)
 
     lkas_pressed = any(be.type == ButtonType.lkas and be.pressed for be in CS.buttonEvents)
-    if self.comma_toggle and self.params.get_bool("MadsToggleRequest"):
+    # Polled at ~10 Hz: Params reads hit the disk and this runs at 100 Hz
+    self.toggle_poll_frame += 1
+    if self.comma_toggle and self.toggle_poll_frame % 10 == 0 and self.params.get_bool("MadsToggleRequest"):
       self.params.remove("MadsToggleRequest")
       lkas_pressed = True
 

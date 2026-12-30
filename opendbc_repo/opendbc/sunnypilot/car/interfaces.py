@@ -148,12 +148,11 @@ def _initialize_tesla_mads_screen_button(CP: structs.CarParams, CP_SP: structs.C
   if CP.brand != 'tesla':
     return
 
-  selection = int(params_dict.get("TeslaMadsScreenButton", MadsScreenButtonType.OFF))
-  if selection == MadsScreenButtonType.COMMA_SCREEN:
+  if str(params_dict.get("TeslaMadsCommaButton", "0")) in ("1", "True", "true"):
     CP_SP.flags |= TeslaFlagsSP.MADS_COMMA_TOGGLE.value
     CP_SP.safetyParam |= TeslaSafetyFlagsSP.MADS_COMMA_TOGGLE
-    return
 
+  selection = int(params_dict.get("TeslaMadsScreenButton", MadsScreenButtonType.OFF))
   if CP_SP.flags & TeslaFlagsSP.HAS_VEHICLE_BUS:
     if selection == MadsScreenButtonType.THREE_FINGER:
       CP_SP.flags |= TeslaFlagsSP.MADS_SCREEN_BUTTON_3_FINGER.value

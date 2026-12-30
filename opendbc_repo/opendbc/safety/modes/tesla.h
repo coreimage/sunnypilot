@@ -114,12 +114,6 @@ static void tesla_latch_rising_edge(bool now, bool *prev, bool *latched, bool en
 }
 
 static void tesla_rx_hook(const CANPacket_t *msg) {
-  // The comma screen toggle has no car signal, so the host's MADS engaged heartbeat stands in for the button.
-  // Its rising edge requests lateral like a button press, and every other MADS blocker still applies.
-  if (safety_setup.tesla_mads_comma_toggle) {
-    safety.mads_button_press = safety.heartbeat_engaged_mads ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
-  }
-
   // Steering angle: (0.1 * val) - 819.2 in deg.
   if (msg_matches(msg, 0x370U, 0U)) {
     // Store it 1/10 deg to match steering request
@@ -136,8 +130,20 @@ static void tesla_rx_hook(const CANPacket_t *msg) {
 
   if (msg_matches(msg, 0x3DFU, 1U)) {
     if (safety_setup.tesla_mads_screen_button_fingers != 0U) {
-      safety.mads_button_press = (msg->data[3] == safety_setup.tesla_mads_screen_button_fingers) ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
+      safety.tesla_mads_finger_pressed = (msg->data[3] == safety_setup.tesla_mads_screen_button_fingers);
     }
+  }
+
+  // Both sources feed one button level, computed from stored per-source state so neither overwrites the other.
+  // The comma screen has no car signal, so the host's MADS engaged heartbeat stands in for it. It only counts
+  // once the heartbeat has been seen not engaged, so a safety (re)init while the host is engaged is not a press.
+  // Only the rising edge of the combined level requests lateral; every other MADS blocker still applies.
+  if (safety_setup.tesla_mads_comma_toggle && !safety.heartbeat_engaged_mads) {
+    safety.tesla_mads_comma_armed = true;
+  }
+  if (safety_setup.tesla_mads_comma_toggle || (safety_setup.tesla_mads_screen_button_fingers != 0U)) {
+    const bool comma_pressed = safety_setup.tesla_mads_comma_toggle && safety.tesla_mads_comma_armed && safety.heartbeat_engaged_mads;
+    safety.mads_button_press = (safety.tesla_mads_finger_pressed || comma_pressed) ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
   }
 
 #if TESLA_MADS_WHEEL_BUTTON_ENABLED
@@ -386,6 +392,8 @@ static safety_config tesla_init(uint16_t param) {
   // we need to assume Autopark/Summon on startup since DI_state is a low freq msg.
   // this is so that we don't fault if starting while these systems are active
   safety.tesla_autopark = true;
+  safety.tesla_mads_finger_pressed = false;
+  safety.tesla_mads_comma_armed = false;
 
   static const RxCheck tesla_model3_y_rx_checks[] = {
     TESLA_COMMON_RX_CHECKS

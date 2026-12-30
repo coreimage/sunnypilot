@@ -564,5 +564,51 @@ class TestTeslaVehicleBusSafety(TestTeslaSafetyBase):
       with self.subTest(actual=actual):
         self._rx(self._touch_points_msg(actual))
         self.assertEqual(-1, self.safety.get_mads_button_press())  # UNAVAILABLE
+
+  def _set_both_mads_buttons(self):
+    self.safety.set_current_safety_param_sp(TeslaSafetyFlagsSP.HAS_VEHICLE_BUS | TeslaSafetyFlagsSP.MADS_SCREEN_BUTTON_3_FINGER |
+                                            TeslaSafetyFlagsSP.MADS_COMMA_TOGGLE)
+    self.safety.set_safety_hooks(CarParams.SafetyModel.tesla, 0)
+    self.safety.init_tests()
+    self.safety.set_mads_params(True, False, False)
+
+  def test_mads_both_buttons_do_not_overwrite_each_other(self):
+    """Finger and comma sources share one button level: interleaved messages must not create extra rising edges."""
+    self._set_both_mads_buttons()
+    self.safety.set_heartbeat_engaged_mads(False)
+    self._rx(self._touch_points_msg(0))
+
+    self.safety.set_heartbeat_engaged_mads(True)  # comma-screen engage
+    self._rx(self._touch_points_msg(0))
+    self.assertTrue(self.safety.get_controls_allowed_lateral())
+
+    # steering override style exit, host heartbeat still engaged: alternating messages must not re-request lateral
+    self.safety.set_controls_allowed_lateral(False)
+    for _ in range(5):
+      self._rx(self._touch_points_msg(0))
+      self._rx(self._speed_msg(0))
+    self.assertFalse(self.safety.get_controls_allowed_lateral())
+
+  def test_mads_both_buttons_finger_press_requests_lateral(self):
+    self._set_both_mads_buttons()
+    self.safety.set_heartbeat_engaged_mads(False)
+    self._rx(self._touch_points_msg(0))
+    self.assertFalse(self.safety.get_controls_allowed_lateral())
+    self._rx(self._touch_points_msg(3))
+    self.assertTrue(self.safety.get_controls_allowed_lateral())
+
+  def test_mads_comma_toggle_ignores_heartbeat_engaged_at_init(self):
+    """A safety (re)init while the host already reports engaged is not a button press."""
+    self._set_both_mads_buttons()
+    self.safety.set_heartbeat_engaged_mads(True)
+    self._rx(self._touch_points_msg(0))
+    self.assertFalse(self.safety.get_controls_allowed_lateral())
+
+    self.safety.set_heartbeat_engaged_mads(False)
+    self._rx(self._touch_points_msg(0))
+    self.safety.set_heartbeat_engaged_mads(True)
+    self._rx(self._touch_points_msg(0))
+    self.assertTrue(self.safety.get_controls_allowed_lateral())
+
 if __name__ == "__main__":
   unittest.main()

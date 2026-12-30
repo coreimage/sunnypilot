@@ -26,7 +26,8 @@ def get_mads_limited_brands(CP: structs.CarParams, CP_SP: structs.CarParamsSP, p
     return True
   if CP.brand == 'tesla':
     screen_button = int(params.get("TeslaMadsScreenButton", return_default=True))
-    return not tesla_mads_toggle_available(bool(CP_SP.flags & TeslaFlagsSP.HAS_VEHICLE_BUS), screen_button)
+    comma_button = bool(params.get("TeslaMadsCommaButton", return_default=True))
+    return not tesla_mads_toggle_available(bool(CP_SP.flags & TeslaFlagsSP.HAS_VEHICLE_BUS), screen_button, comma_button)
 
   return False
 

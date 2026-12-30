@@ -17,19 +17,20 @@ BOTTOM_MARGIN = 24
 
 
 class MadsToggleButton(Widget):
-  """Tap target in the onroad side panel that asks selfdrived to toggle MADS (Tesla comma screen option)."""
+  """Press-and-hold target in the onroad side panel that asks selfdrived to toggle MADS (Tesla comma screen button).
+  A plain tap does nothing, so a stray touch can't change the steering state."""
 
   def __init__(self):
     super().__init__()
     self._params = Params()
-    self.set_click_callback(self._on_click)
+    self.set_long_press_callback(self._on_long_press)
 
   @staticmethod
   def available() -> bool:
     return (ui_state.started and ui_state.CP is not None and ui_state.CP.brand == "tesla" and
             ui_state.CP_SP is not None and bool(ui_state.CP_SP.flags & TeslaFlagsSP.MADS_COMMA_TOGGLE))
 
-  def _on_click(self):
+  def _on_long_press(self):
     self._params.put_bool("MadsToggleRequest", True)
 
   def _render(self, rect: rl.Rectangle):

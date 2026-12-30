@@ -243,7 +243,7 @@ class TestBrandSteeringModeRestrictions(OpenpilotTestCase):
     CP.brand = "tesla"
     CP_SP = structs.CarParamsSP()
     CP_SP.flags = 0
-    params = mocker.MagicMock()
+    params = make_params_mock(mocker, {"TeslaMadsScreenButton": MadsScreenButtonType.OFF, "TeslaMadsCommaButton": False})
     assert read_steering_mode_param(CP, CP_SP, params) == MadsSteeringModeOnBrake.DISENGAGE
 
   @parameterized.expand([MadsScreenButtonType.THREE_FINGER,
@@ -255,6 +255,7 @@ class TestBrandSteeringModeRestrictions(OpenpilotTestCase):
     CP_SP = structs.CarParamsSP()
     CP_SP.flags = TeslaFlagsSP.HAS_VEHICLE_BUS
     params = make_params_mock(mocker, {"TeslaMadsScreenButton": screen_button,
+                                       "TeslaMadsCommaButton": False,
                                        "MadsSteeringMode": MadsSteeringModeOnBrake.REMAIN_ACTIVE})
     assert read_steering_mode_param(CP, CP_SP, params) == MadsSteeringModeOnBrake.REMAIN_ACTIVE
 
@@ -264,15 +265,17 @@ class TestBrandSteeringModeRestrictions(OpenpilotTestCase):
     CP_SP = structs.CarParamsSP()
     CP_SP.flags = TeslaFlagsSP.HAS_VEHICLE_BUS
     params = make_params_mock(mocker, {"TeslaMadsScreenButton": MadsScreenButtonType.OFF,
+                                       "TeslaMadsCommaButton": False,
                                        "MadsSteeringMode": MadsSteeringModeOnBrake.REMAIN_ACTIVE})
     assert read_steering_mode_param(CP, CP_SP, params) == MadsSteeringModeOnBrake.DISENGAGE
 
-  def test_tesla_comma_screen_toggle_without_vehicle_bus_uses_param(self, mocker):
+  def test_tesla_comma_button_without_vehicle_bus_uses_param(self, mocker):
     CP = structs.CarParams()
     CP.brand = "tesla"
     CP_SP = structs.CarParamsSP()
     CP_SP.flags = TeslaFlagsSP.MADS_COMMA_TOGGLE
-    params = make_params_mock(mocker, {"TeslaMadsScreenButton": MadsScreenButtonType.COMMA_SCREEN,
+    params = make_params_mock(mocker, {"TeslaMadsScreenButton": MadsScreenButtonType.OFF,
+                                       "TeslaMadsCommaButton": True,
                                        "MadsSteeringMode": MadsSteeringModeOnBrake.REMAIN_ACTIVE})
     assert read_steering_mode_param(CP, CP_SP, params) == MadsSteeringModeOnBrake.REMAIN_ACTIVE
 
