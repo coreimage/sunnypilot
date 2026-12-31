@@ -31,6 +31,6 @@ class TeslaSafetyFlagsSP:
   MADS_COMMA_TOGGLE = 16
 
 
-def tesla_mads_toggle_available(has_vehicle_bus: bool, screen_button: int, comma_button: bool = False) -> bool:
+def tesla_mads_toggle_available(has_vehicle_bus: bool, screen_button: int, comma_button: bool) -> bool:
   """Full MADS needs a way to toggle it: the comma screen or the car's screen over the vehicle bus."""
   return comma_button or (has_vehicle_bus and screen_button != MadsScreenButtonType.OFF)
