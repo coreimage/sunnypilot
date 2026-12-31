@@ -26,13 +26,7 @@ class TeslaSettings(BrandSettings):
       param="TeslaMadsScreenButton",
       inline=False,
     )
-    self.mads_comma_button = toggle_item_sp(
-      tr("Show MADS Button"),
-      tr("Adds a MADS button to the onroad screen (press and hold to toggle). Works with or without the vehicle CAN, " +
-         "and alongside the finger option. Needs the matching panda firmware."),
-      param="TeslaMadsCommaButton",
-    )
-    self.items = [self.coop_steering_toggle, self.mads_screen_button, self.mads_comma_button]
+    self.items = [self.coop_steering_toggle, self.mads_screen_button]
 
   def update_settings(self):
     is_metric = ui_state.is_metric
@@ -70,4 +64,3 @@ class TeslaSettings(BrandSettings):
       mads_screen_button_desc = f"<b>{mads_screen_button_disabled_msg}</b><br><br>{mads_screen_button_desc}"
     self.mads_screen_button.set_description(mads_screen_button_desc)
     self.mads_screen_button.action_item.set_enabled(ui_state.is_offroad())
-    self.mads_comma_button.action_item.set_enabled(ui_state.is_offroad())
