@@ -337,6 +337,8 @@ class AugmentedRoadView(CameraView):
     self._hud_renderer.render_steering_wheel(left_rect)
     if self._mads_toggle_button is not None and not show_navigation:
       self._mads_toggle_button.render(self._mads_toggle_button.button_rect(left_rect))
+
+  def close(self):
     self._navigation.close()
     super().close()
 
