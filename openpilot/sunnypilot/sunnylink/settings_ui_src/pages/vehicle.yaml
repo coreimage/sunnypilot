@@ -78,14 +78,6 @@ sections:
       equals: true
     enablement:
     - $ref: '#/macros/offroad'
-  - key: TeslaMadsCommaButton
-    widget: toggle
-    title: MADS On-Screen
-    description: 'Adds a MADS button to the onroad screen (press and hold to toggle).
-      Works with or without the vehicle CAN, and alongside the finger option above.
-      Needs the matching panda firmware.'
-    enablement:
-    - $ref: '#/macros/offroad'
 - id: toyota
   title: Toyota / Lexus Settings
   description: ''
