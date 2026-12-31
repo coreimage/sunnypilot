@@ -16,15 +16,6 @@ class TeslaFlagsSP(IntFlag):
   MADS_COMMA_TOGGLE = 32  # MADS is toggled from the comma screen, no car signal needed
 
 
-class MadsWheelButton:
-  # Steering wheel button on the party bus used as a MADS toggle. Disabled until the real signal is captured.
-  # Keep in sync with TESLA_MADS_WHEEL_BUTTON_* in opendbc/safety/modes/tesla.h
-  ENABLED = False
-  MSG = "UI_warning"  # must be a message in the party parser (car/tesla/carstate.py)
-  SIGNAL = "scrollWheelPressed"
-  PRESSED_VALUE = 1
-
-
 class MadsScreenButtonType:
   OFF = 0
   THREE_FINGER = 1
@@ -41,7 +32,5 @@ class TeslaSafetyFlagsSP:
 
 
 def tesla_mads_toggle_available(has_vehicle_bus: bool, screen_button: int, comma_button: bool = False) -> bool:
-  """Full MADS needs a way to toggle it: the comma screen, a wheel button, or the car's screen over the vehicle bus."""
-  if MadsWheelButton.ENABLED or comma_button:
-    return True
-  return has_vehicle_bus and screen_button != MadsScreenButtonType.OFF
+  """Full MADS needs a way to toggle it: the comma screen or the car's screen over the vehicle bus."""
+  return comma_button or (has_vehicle_bus and screen_button != MadsScreenButtonType.OFF)
