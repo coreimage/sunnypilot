@@ -393,6 +393,28 @@ class TestTeslaStockSafety(TestTeslaSafetyBase):
     self.assertEqual(-1, self.safety.get_mads_button_press())  # UNAVAILABLE
     self.assertFalse(self.safety.get_controls_allowed_lateral())
 
+  def test_mads_comma_toggle_single_message_drop_exits_then_reengages(self):
+    """One message with the heartbeat dropped is enough to exit; the next engaged heartbeat is a new press."""
+    self.safety.set_current_safety_param_sp(TeslaSafetyFlagsSP.MADS_COMMA_TOGGLE)
+    self.safety.set_safety_hooks(CarParams.SafetyModel.tesla, 0)
+    self.safety.init_tests()
+    self.safety.set_mads_params(True, False, False)
+
+    self.safety.set_heartbeat_engaged_mads(False)
+    self._rx(self._speed_msg(0))
+    self.safety.set_heartbeat_engaged_mads(True)
+    self._rx(self._speed_msg(0))
+    self.assertTrue(self.safety.get_controls_allowed_lateral())
+
+    self.safety.set_heartbeat_engaged_mads(False)
+    self._rx(self._speed_msg(0))
+    self.assertFalse(self.safety.get_controls_allowed_lateral())
+    self.assertEqual(0, self.safety.get_mads_button_press())  # NOT_PRESSED
+
+    self.safety.set_heartbeat_engaged_mads(True)
+    self._rx(self._speed_msg(0))
+    self.assertTrue(self.safety.get_controls_allowed_lateral())
+
 
 class TestTeslaFSD14StockSafety(TestTeslaStockSafety):
   SAFETY_PARAM = TeslaSafetyFlags.FSD_14
