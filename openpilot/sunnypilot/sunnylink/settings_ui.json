@@ -2297,7 +2297,7 @@
         {
           "key": "TeslaMadsCommaButton",
           "widget": "toggle",
-          "title": "MADS Comma Button",
+          "title": "MADS On-Screen Button",
           "description": "Adds a MADS button to the onroad screen (press and hold to toggle). Works with or without the vehicle CAN, and alongside the finger option above. Needs the matching panda firmware.",
           "enablement": [
             {
