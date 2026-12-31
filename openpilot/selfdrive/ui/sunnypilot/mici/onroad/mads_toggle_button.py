@@ -9,7 +9,7 @@ import pyray as rl
 from opendbc.sunnypilot.car.tesla.values import TeslaFlagsSP
 from openpilot.common.params import Params
 from openpilot.selfdrive.ui.ui_state import ui_state
-from openpilot.system.ui.lib.application import FontWeight, gui_app
+from openpilot.system.ui.lib.application import gui_app
 from openpilot.system.ui.widgets import Widget
 
 BUTTON_SIZE = 56
@@ -23,6 +23,8 @@ class MadsToggleButton(Widget):
   def __init__(self):
     super().__init__()
     self._params = Params()
+    self._txt_on = gui_app.texture('icons_mici/mads_on.png', BUTTON_SIZE, BUTTON_SIZE)
+    self._txt_off = gui_app.texture('icons_mici/mads_off.png', BUTTON_SIZE, BUTTON_SIZE)
     self.set_long_press_callback(self._on_long_press)
 
   @staticmethod
@@ -36,18 +38,11 @@ class MadsToggleButton(Widget):
   def _render(self, rect: rl.Rectangle):
     mads = ui_state.sm["selfdriveStateSP"].mads
     if mads.enabled:
-      color = rl.Color(0, 200, 120, 255)
-    elif mads.available:
-      color = rl.Color(70, 70, 70, 255)
+      texture, tint = self._txt_on, rl.WHITE
     else:
-      color = rl.Color(40, 40, 40, 255)
+      texture, tint = self._txt_off, rl.WHITE if mads.available else rl.Color(255, 255, 255, 110)
 
-    rl.draw_rectangle_rounded(rect, 0.4, 10, color)
-
-    font = gui_app.font(FontWeight.BOLD)
-    size = rl.measure_text_ex(font, "M", 32, 0)
-    rl.draw_text_ex(font, "M", rl.Vector2(rect.x + (rect.width - size.x) / 2, rect.y + (rect.height - size.y) / 2),
-                    32, 0, rl.WHITE)
+    rl.draw_texture_ex(texture, rl.Vector2(rect.x, rect.y), 0.0, 1.0, tint)
 
   @staticmethod
   def button_rect(panel: rl.Rectangle) -> rl.Rectangle:
