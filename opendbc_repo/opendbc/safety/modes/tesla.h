@@ -134,14 +134,12 @@ static void tesla_rx_hook(const CANPacket_t *msg) {
     }
   }
 
-  // Both sources feed one button level, computed from stored per-source state so neither overwrites the other.
-  // The comma screen has no car signal, so the host's MADS engaged heartbeat stands in for it. It only counts
-  // once the heartbeat has been seen not engaged, so a safety (re)init while the host is engaged is not a press.
-  // Only the rising edge of the combined level requests lateral; every other MADS blocker still applies.
+  // The comma screen has no car signal, so the host's engaged heartbeat stands in for the button. It only counts once
+  // the heartbeat has been seen not engaged, so a safety (re)init while the host is engaged is not a press.
   if (safety_setup.tesla_mads_comma_toggle && !safety.heartbeat_engaged_mads) {
     safety.tesla_mads_comma_armed = true;
   }
-  // The host dropping its engaged flag is an explicit disable: exit now instead of waiting ~3 s for the heartbeat mismatch check.
+  // The host dropping its engaged flag is an explicit disable: exit now instead of waiting ~3 s for the mismatch check
   if (safety_setup.tesla_mads_comma_toggle) {
     if (safety.tesla_mads_comma_prev_engaged && !safety.heartbeat_engaged_mads) {
       mads_exit_controls(MADS_DISENGAGE_REASON_HEARTBEAT_ENGAGED_MISMATCH);

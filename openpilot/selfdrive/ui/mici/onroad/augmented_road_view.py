@@ -179,10 +179,12 @@ class AugmentedRoadView(CameraView):
 
     # Bookmark icon with swipe gesture
     self._bookmark_icon = BookmarkIcon(bookmark_callback)
+
     self._mads_toggle_button = None
     if gui_app.sunnypilot_ui():
       self._mads_toggle_button = MadsToggleButton()
       self._mads_toggle_button.set_visible(MadsToggleButton.available)
+
     self._navigation = NavigationPanel()
     self._model_renderer = ModelRenderer()
     self._hud_renderer = HudRenderer()
