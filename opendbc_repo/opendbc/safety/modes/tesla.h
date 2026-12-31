@@ -129,11 +129,11 @@ static void tesla_rx_hook(const CANPacket_t *msg) {
 
   // The comma screen has no car signal, so the host's engaged heartbeat stands in for the button. It only counts once
   // the heartbeat has been seen not engaged, so a safety (re)init while the host is engaged is not a press.
-  if (safety_setup.tesla_mads_comma_toggle && !safety.heartbeat_engaged_mads) {
-    safety.tesla_mads_comma_armed = true;
-  }
   // The host dropping its engaged flag is an explicit disable: exit now instead of waiting ~3 s for the mismatch check
   if (safety_setup.tesla_mads_comma_toggle) {
+    if (!safety.heartbeat_engaged_mads) {
+      safety.tesla_mads_comma_armed = true;
+    }
     if (safety.tesla_mads_comma_prev_engaged && !safety.heartbeat_engaged_mads) {
       mads_exit_controls(MADS_DISENGAGE_REASON_HEARTBEAT_ENGAGED_MISMATCH);
     }
