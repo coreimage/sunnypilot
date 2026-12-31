@@ -27,8 +27,8 @@ class TeslaSettings(BrandSettings):
       inline=False,
     )
     self.mads_comma_button = toggle_item_sp(
-      tr("Show MADS Icon"),
-      tr("Adds a MADS icon to the onroad screen (press and hold to toggle). Works with or without the vehicle CAN, " +
+      tr("Show MADS Button"),
+      tr("Adds a MADS button to the onroad screen (press and hold to toggle). Works with or without the vehicle CAN, " +
          "and alongside the finger option. Needs the matching panda firmware."),
       param="TeslaMadsCommaButton",
     )

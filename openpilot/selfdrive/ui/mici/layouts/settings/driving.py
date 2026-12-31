@@ -30,8 +30,8 @@ class DrivingLayoutMici(NavScroller):
                                                    "Disable to use your car's stock driver assistance.")
 
 
-    self._mads_comma_button = BigParamControl("show mads icon", "TeslaMadsCommaButton",
-                                              description="Adds a MADS icon to the driving screen.\n" +
+    self._mads_comma_button = BigParamControl("show mads button", "TeslaMadsCommaButton",
+                                              description="Adds a MADS button to the driving screen.\n" +
                                                           "Press and hold it to toggle MADS. Change while parked.")
     self._mads_comma_button.set_visible(lambda: ui_state.CP is not None and ui_state.CP.brand == "tesla")
     self._mads_comma_button.set_enabled(lambda: not ui_state.started)
