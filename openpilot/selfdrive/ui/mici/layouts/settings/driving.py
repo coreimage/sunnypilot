@@ -1,6 +1,5 @@
 from openpilot.cereal import log
 
-from opendbc.sunnypilot.car.tesla.values import TeslaFlagsSP
 from openpilot.system.ui.widgets.scroller import NavScroller
 from openpilot.selfdrive.ui.mici.widgets.button import BigParamControl, BigMultiParamToggle
 from openpilot.system.ui.lib.application import gui_app
@@ -31,15 +30,7 @@ class DrivingLayoutMici(NavScroller):
                                                    "Disable to use your car's stock driver assistance.")
 
 
-    self._mads_screen_button = BigMultiParamToggle("tesla mads fingers", "TeslaMadsScreenButton",
-                                                   ["off", "3 finger", "4 finger", "5 finger"],
-                                                   description="Toggle MADS with a multi-finger press on the car's screen.\n" +
-                                                               "Needs the vehicle CAN connection. Change while parked.")
-    self._mads_screen_button.set_visible(lambda: ui_state.CP is not None and ui_state.CP.brand == "tesla" and
-                                         ui_state.CP_SP is not None and bool(ui_state.CP_SP.flags & TeslaFlagsSP.HAS_VEHICLE_BUS))
-    self._mads_screen_button.set_enabled(lambda: not ui_state.started)
-
-    self._mads_comma_button = BigParamControl("tesla mads button", "TeslaMadsCommaButton",
+    self._mads_comma_button = BigParamControl("mads comma button", "TeslaMadsCommaButton",
                                               description="Adds a MADS button to the driving screen.\n" +
                                                           "Press and hold it to toggle MADS. Change while parked.")
     self._mads_comma_button.set_visible(lambda: ui_state.CP is not None and ui_state.CP.brand == "tesla")
@@ -51,7 +42,6 @@ class DrivingLayoutMici(NavScroller):
       always_on_dm_toggle,
       ldw_toggle,
       enable_openpilot,
-      self._mads_screen_button,
       self._mads_comma_button,
     ])
 
