@@ -13,7 +13,6 @@ from openpilot.system.ui.lib.application import FontWeight, gui_app
 from openpilot.system.ui.widgets import Widget
 
 BUTTON_SIZE = 56
-BOTTOM_MARGIN = 24
 
 
 class MadsToggleButton(Widget):
@@ -51,5 +50,5 @@ class MadsToggleButton(Widget):
 
   @staticmethod
   def button_rect(panel: rl.Rectangle) -> rl.Rectangle:
-    return rl.Rectangle(panel.x + (panel.width - BUTTON_SIZE) / 2, panel.y + panel.height - BUTTON_SIZE - BOTTOM_MARGIN,
+    return rl.Rectangle(panel.x + (panel.width - BUTTON_SIZE) / 2, panel.y + (panel.height - BUTTON_SIZE) / 2,
                         BUTTON_SIZE, BUTTON_SIZE)

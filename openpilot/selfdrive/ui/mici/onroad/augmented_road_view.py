@@ -299,6 +299,11 @@ class AugmentedRoadView(CameraView):
 
     self._render_left_panel(show_navigation)
 
+    # the right side panel is empty, so the MADS button sits there without covering anything
+    if self._mads_toggle_button is not None and not show_navigation:
+      right_rect = rl.Rectangle(self.rect.x + self.rect.width - SIDE_PANEL_WIDTH, self.rect.y, SIDE_PANEL_WIDTH, self.rect.height)
+      self._mads_toggle_button.render(self._mads_toggle_button.button_rect(right_rect))
+
     # Custom UI extension point - add custom overlays here
     # Use self._content_rect for positioning within camera bounds
     if show_navigation:
@@ -337,8 +342,6 @@ class AugmentedRoadView(CameraView):
     self._long_indicator.set_has_lead(ui_state.started and self._model_renderer.has_lead)
     self._long_indicator.render(left_rect)
     self._hud_renderer.render_steering_wheel(left_rect)
-    if self._mads_toggle_button is not None and not show_navigation:
-      self._mads_toggle_button.render(self._mads_toggle_button.button_rect(left_rect))
 
   def close(self):
     self._navigation.close()
