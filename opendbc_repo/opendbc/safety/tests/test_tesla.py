@@ -377,10 +377,9 @@ class TestTeslaStockSafety(TestTeslaSafetyBase):
     self.assertEqual(1, self.safety.get_mads_button_press())  # PRESSED
     self.assertTrue(self.safety.get_controls_allowed_lateral())
 
-    # dropping the host request must not leave lateral engaged
+    # dropping the host request must exit lateral on the next message, without waiting for the heartbeat mismatch check
     self.safety.set_heartbeat_engaged_mads(False)
-    for _ in range(4):
-      self.safety.mads_heartbeat_check()
+    self._rx(self._speed_msg(0))
     self.assertFalse(self.safety.get_controls_allowed_lateral())
 
   def test_mads_comma_toggle_disabled_ignores_heartbeat(self):

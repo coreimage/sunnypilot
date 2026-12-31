@@ -141,6 +141,13 @@ static void tesla_rx_hook(const CANPacket_t *msg) {
   if (safety_setup.tesla_mads_comma_toggle && !safety.heartbeat_engaged_mads) {
     safety.tesla_mads_comma_armed = true;
   }
+  // The host dropping its engaged flag is an explicit disable: exit now instead of waiting ~3 s for the heartbeat mismatch check.
+  if (safety_setup.tesla_mads_comma_toggle) {
+    if (safety.tesla_mads_comma_prev_engaged && !safety.heartbeat_engaged_mads) {
+      mads_exit_controls(MADS_DISENGAGE_REASON_HEARTBEAT_ENGAGED_MISMATCH);
+    }
+    safety.tesla_mads_comma_prev_engaged = safety.heartbeat_engaged_mads;
+  }
   if (safety_setup.tesla_mads_comma_toggle || (safety_setup.tesla_mads_screen_button_fingers != 0U)) {
     const bool comma_pressed = safety_setup.tesla_mads_comma_toggle && safety.tesla_mads_comma_armed && safety.heartbeat_engaged_mads;
     safety.mads_button_press = (safety.tesla_mads_finger_pressed || comma_pressed) ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
@@ -394,6 +401,7 @@ static safety_config tesla_init(uint16_t param) {
   safety.tesla_autopark = true;
   safety.tesla_mads_finger_pressed = false;
   safety.tesla_mads_comma_armed = false;
+  safety.tesla_mads_comma_prev_engaged = false;
 
   static const RxCheck tesla_model3_y_rx_checks[] = {
     TESLA_COMMON_RX_CHECKS
