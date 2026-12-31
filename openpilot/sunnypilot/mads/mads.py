@@ -170,26 +170,25 @@ class ModularAssistiveDrivingSystem:
         if CS.cruiseState.available and not self.selfdrive.CS_prev.cruiseState.available:
           self.events_sp.add(EventNameSP.lkasEnable)
 
-    for be in CS.buttonEvents:
-      if be.type == ButtonType.cancel:
-        if not self.selfdrive.enabled and self.selfdrive.enabled_prev:
-          self.events_sp.add(EventNameSP.manualLongitudinalRequired)
-
-    lkas_pressed = any(be.type == ButtonType.lkas and be.pressed for be in CS.buttonEvents)
+    button_events = list(CS.buttonEvents)
     # Polled at ~10 Hz: Params reads hit the disk and this runs at 100 Hz
     self.toggle_poll_frame += 1
     if self.comma_toggle and self.toggle_poll_frame % 10 == 0 and self.params.get_bool("MadsToggleRequest"):
       self.params.remove("MadsToggleRequest")
-      lkas_pressed = True
+      button_events.append(structs.CarState.ButtonEvent(pressed=True, type=ButtonType.lkas))
 
-    if lkas_pressed and (CS.cruiseState.available or self.allow_always):
-      if self.enabled:
-        if self.selfdrive.enabled:
-          self.events_sp.add(EventNameSP.manualSteeringRequired)
+    for be in button_events:
+      if be.type == ButtonType.cancel:
+        if not self.selfdrive.enabled and self.selfdrive.enabled_prev:
+          self.events_sp.add(EventNameSP.manualLongitudinalRequired)
+      if be.type == ButtonType.lkas and be.pressed and (CS.cruiseState.available or self.allow_always):
+        if self.enabled:
+          if self.selfdrive.enabled:
+            self.events_sp.add(EventNameSP.manualSteeringRequired)
+          else:
+            self.events_sp.add(EventNameSP.lkasDisable)
         else:
-          self.events_sp.add(EventNameSP.lkasDisable)
-      else:
-        self.events_sp.add(EventNameSP.lkasEnable)
+          self.events_sp.add(EventNameSP.lkasEnable)
 
     if not CS.cruiseState.available and not self.no_main_cruise:
       self.events.remove(EventName.buttonEnable)
