@@ -350,6 +350,7 @@ typedef struct {
   bool tesla_mads_finger_pressed;
   bool tesla_mads_comma_armed;
   bool tesla_mads_comma_prev_engaged;
+  int8_t tesla_mads_button_level_prev;
   bool volkswagen_set_button_prev;
   bool volkswagen_resume_button_prev;
   bool volkswagen_brake_pedal_switch;
