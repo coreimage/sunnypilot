@@ -183,7 +183,6 @@ class AugmentedRoadView(CameraView):
     self._mads_toggle_button = None
     if gui_app.sunnypilot_ui():
       self._mads_toggle_button = MadsToggleButton()
-      self._mads_toggle_button.set_visible(MadsToggleButton.available)
 
     self._navigation = NavigationPanel()
     self._model_renderer = ModelRenderer()
@@ -299,10 +298,11 @@ class AugmentedRoadView(CameraView):
 
     self._render_left_panel(show_navigation)
 
-    # the right side panel is empty, so the MADS button sits there without covering anything
-    if self._mads_toggle_button is not None and not show_navigation:
-      right_rect = rl.Rectangle(self.rect.x + self.rect.width - SIDE_PANEL_WIDTH, self.rect.y, SIDE_PANEL_WIDTH, self.rect.height)
-      self._mads_toggle_button.render(self._mads_toggle_button.button_rect(right_rect))
+    # top center of the camera view: hidden while an alert banner or the set speed text is drawn there
+    if self._mads_toggle_button is not None:
+      self._mads_toggle_button.set_visible(MadsToggleButton.available() and not show_navigation and alert_to_render is None and
+                                           not self._hud_renderer.drawing_top_icons())
+      self._mads_toggle_button.render(self._mads_toggle_button.button_rect(self._content_rect))
 
     # Custom UI extension point - add custom overlays here
     # Use self._content_rect for positioning within camera bounds

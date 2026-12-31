@@ -13,10 +13,11 @@ from openpilot.system.ui.lib.application import FontWeight, gui_app
 from openpilot.system.ui.widgets import Widget
 
 BUTTON_SIZE = 56
+TOP_MARGIN = 8
 
 
 class MadsToggleButton(Widget):
-  """Press-and-hold target in the onroad side panel that asks selfdrived to toggle MADS (Tesla comma screen button).
+  """Press-and-hold target at the top center of the onroad camera view that asks selfdrived to toggle MADS (Tesla comma screen button).
   A plain tap does nothing, so a stray touch can't change the steering state."""
 
   def __init__(self):
@@ -50,5 +51,5 @@ class MadsToggleButton(Widget):
 
   @staticmethod
   def button_rect(panel: rl.Rectangle) -> rl.Rectangle:
-    return rl.Rectangle(panel.x + (panel.width - BUTTON_SIZE) / 2, panel.y + (panel.height - BUTTON_SIZE) / 2,
+    return rl.Rectangle(panel.x + (panel.width - BUTTON_SIZE) / 2, panel.y + TOP_MARGIN,
                         BUTTON_SIZE, BUTTON_SIZE)
